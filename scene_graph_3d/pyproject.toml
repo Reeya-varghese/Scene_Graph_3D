@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "scene_graph_3d"
+version = "0.1.0"
+description = "Python library for constructing 3D Scene Graphs (3DSG) from JSON data and images."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Reeya Varghese", email = "reeya.varghese@email.uni-freiburg.de"},
+]
+keywords = ["scene-graph", "3d", "part-aware-panoptic-segmentation", "computer-vision", "robotics", "segmentation"]
+
+
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+image = [
+    "torch>=2.0",
+    "torchvision>=0.15",
+    "transformers>=4.40",
+    "Pillow>=10.0",
+    "matplotlib>=3.7",
+    "numpy>=1.24",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
