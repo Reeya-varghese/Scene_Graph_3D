@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools>=68.0", "wheel"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "scene_graph_3d"
@@ -15,23 +15,21 @@ authors = [
 keywords = ["scene-graph", "3d", "part-aware-panoptic-segmentation", "computer-vision", "robotics", "segmentation"]
 
 
-dependencies = ["numpy>=1.24"]
-
-[project.optional-dependencies]
-image = [
+dependencies = [
     "torch>=2.0",
     "torchvision>=0.15",
     "transformers>=4.40",
     "Pillow>=10.0",
     "matplotlib>=3.7",
     "numpy>=1.24",
-]
-dev = [
+    "graphviz>=0.20",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "ruff>=0.4",
+    "ultralytics>=8.1",
 ]
-
+ 
+ 
 [tool.setuptools.packages.find]
 where = ["src"]
 
