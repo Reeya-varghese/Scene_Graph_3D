@@ -1,0 +1,272 @@
+{
+    "type": "building",
+    "id": "building_1",
+    "label": "Residential Building",
+    "attributes": {
+        "floor_count": 2,
+        "function": "residential",
+        "shape": "prism rectangular",
+        "area": 135.8
+    },
+    "children": [
+        {
+            "type": "room",
+            "id": "room_1",
+            "label": "Living Room",
+            "attributes": {
+                "class_name": "living room",
+                "size": [6.5, 4.9, 3.5],
+                "shape": "prism rectangular"
+            },
+            "children": [
+                {
+                    "type": "object",
+                    "id": "obj_1",
+                    "label": "Couch",
+                    "attributes": {
+                        "class_name": "couch",
+                        "color": "gray",
+                        "material": "fabric",
+                        "bounding_box": [2.1, 0.9, 0.85],
+                        "action_affordance": ["sit on", "lay on"]
+                    },
+                    "children": [
+                        {
+                            "type": "object_part",
+                            "id": "part_1",
+                            "label": "Seat Cushion",
+                            "attributes": {"material": "fabric"}
+                        },
+                        {
+                            "type": "object_part",
+                            "id": "part_2",
+                            "label": "Armrest",
+                            "attributes": {"material": "fabric"}
+                        }
+                    ]
+                },
+                {
+                    "type": "object",
+                    "id": "obj_2",
+                    "label": "Coffee Table",
+                    "attributes": {
+                        "class_name": "table",
+                        "color": "brown",
+                        "material": "wood",
+                        "bounding_box": [1.2, 0.6, 0.45],
+                        "action_affordance": ["place on"]
+                    },
+                    "children": [
+                        {
+                            "type": "object_part",
+                            "id": "part_3",
+                            "label": "Table Top",
+                            "attributes": {"material": "wood"}
+                        },
+                        {
+                            "type": "object_part",
+                            "id": "part_4",
+                            "label": "Table Leg",
+                            "attributes": {"material": "wood"}
+                        }
+                    ]
+                },
+                {
+                    "type": "object",
+                    "id": "obj_3",
+                    "label": "TV",
+                    "attributes": {
+                        "class_name": "tv",
+                        "color": "black",
+                        "material": "plastic",
+                        "bounding_box": [1.1, 0.08, 0.65]
+                    },
+                    "children": []
+                },
+                {
+                    "type": "object",
+                    "id": "obj_4",
+                    "label": "Bookshelf",
+                    "attributes": {
+                        "class_name": "bookshelf",
+                        "color": "brown",
+                        "material": "wood",
+                        "bounding_box": [0.8, 0.3, 1.8]
+                    },
+                    "children": []
+                },
+                {
+                    "type": "frontier",
+                    "id": "frontier_1",
+                    "label": "Unexplored corner",
+                    "attributes": {"direction": "north-east"}
+                }
+            ]
+        },
+        {
+            "type": "room",
+            "id": "room_2",
+            "label": "Kitchen",
+            "attributes": {
+                "class_name": "kitchen",
+                "size": [4.0, 3.5, 2.8],
+                "shape": "prism rectangular"
+            },
+            "children": [
+                {
+                    "type": "object",
+                    "id": "obj_5",
+                    "label": "Dining Table",
+                    "attributes": {
+                        "class_name": "dining table",
+                        "color": "white",
+                        "material": "wood",
+                        "bounding_box": [1.6, 0.9, 0.75],
+                        "action_affordance": ["eat at", "place on"]
+                    },
+                    "children": []
+                },
+                {
+                    "type": "object",
+                    "id": "obj_6",
+                    "label": "Refrigerator",
+                    "attributes": {
+                        "class_name": "refrigerator",
+                        "color": "silver",
+                        "material": "metal",
+                        "bounding_box": [0.7, 0.7, 1.8]
+                    },
+                    "children": []
+                },
+                {
+                    "type": "object",
+                    "id": "obj_7",
+                    "label": "Chair",
+                    "attributes": {
+                        "class_name": "chair",
+                        "color": "white",
+                        "material": "wood",
+                        "bounding_box": [0.45, 0.45, 0.9],
+                        "action_affordance": ["sit on"]
+                    },
+                    "children": []
+                },
+                {
+                    "type": "object",
+                    "id": "obj_8",
+                    "label": "Microwave",
+                    "attributes": {
+                        "class_name": "microwave",
+                        "color": "black",
+                        "material": "metal",
+                        "bounding_box": [0.5, 0.35, 0.3]
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "type": "room",
+            "id": "room_3",
+            "label": "Bedroom",
+            "attributes": {
+                "class_name": "bedroom",
+                "size": [5.0, 4.2, 3.0],
+                "shape": "prism rectangular"
+            },
+            "children": [
+                {
+                    "type": "object",
+                    "id": "obj_9",
+                    "label": "Bed",
+                    "attributes": {
+                        "class_name": "bed",
+                        "color": "blue",
+                        "material": "wood, fabric",
+                        "bounding_box": [2.0, 1.6, 0.6],
+                        "area": 2.2,
+                        "action_affordance": ["sit on", "lay on"]
+                    },
+                    "children": [
+                        {
+                            "type": "object_part",
+                            "id": "part_5",
+                            "label": "Mattress",
+                            "attributes": {"material": "fabric"}
+                        },
+                        {
+                            "type": "object_part",
+                            "id": "part_6",
+                            "label": "Pillow",
+                            "attributes": {"material": "fabric"}
+                        },
+                        {
+                            "type": "object_part",
+                            "id": "part_7",
+                            "label": "Bed Frame",
+                            "attributes": {"material": "wood"}
+                        }
+                    ]
+                },
+                {
+                    "type": "object",
+                    "id": "obj_10",
+                    "label": "Desk",
+                    "attributes": {
+                        "class_name": "desk",
+                        "color": "brown",
+                        "material": "wood",
+                        "bounding_box": [1.2, 0.6, 0.75]
+                    },
+                    "children": []
+                },
+                {
+                    "type": "object",
+                    "id": "obj_11",
+                    "label": "Clock",
+                    "attributes": {
+                        "class_name": "clock",
+                        "color": "white",
+                        "material": "plastic"
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "type": "room",
+            "id": "room_4",
+            "label": "Bathroom",
+            "attributes": {
+                "class_name": "bathroom",
+                "size": [2.5, 2.0, 2.8],
+                "shape": "prism rectangular"
+            },
+            "children": [
+                {
+                    "type": "object",
+                    "id": "obj_12",
+                    "label": "Toilet",
+                    "attributes": {
+                        "class_name": "toilet",
+                        "color": "white",
+                        "material": "ceramic"
+                    },
+                    "children": []
+                },
+                {
+                    "type": "object",
+                    "id": "obj_13",
+                    "label": "Sink",
+                    "attributes": {
+                        "class_name": "sink",
+                        "color": "white",
+                        "material": "ceramic",
+                        "bounding_box": [0.6, 0.45, 0.85]
+                    },
+                    "children": []
+                }
+            ]
+        }
+    ]
+}
