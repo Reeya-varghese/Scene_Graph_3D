@@ -87,9 +87,9 @@ class SegmentationResult:
     """Holds a single segmented region from the image."""
 
     label: str
-    mask: np.ndarray  # (H, W) binary mask
+    mask: np.ndarray 
     score: float = 0.0
-    bbox: tuple[int, int, int, int] | None = None  # (x_min, y_min, x_max, y_max)
+    bbox: tuple[int, int, int, int] | None = None  
 
     def compute_bbox(self) -> tuple[int, int, int, int]:
         """Compute the bounding box from the mask."""
@@ -483,7 +483,7 @@ class ImageSceneGraphBuilder:
         )
         building.add_child(room)
 
-        # Objects (and their parts)
+        # Objects and their parts
         for det in object_detections:
             attrs = self._bbox_to_attrs(det, image_size)
             attrs["segmentation_mask"] = det.mask
@@ -526,8 +526,7 @@ def overlay_masks(
     masks : array-like
         Binary masks of shape ``(N, H, W)``.
     labels : list[str] or None
-        Optional labels (not drawn on the image but can be used externally).
-
+        Optional labels 
     Returns
     -------
     PIL.Image.Image

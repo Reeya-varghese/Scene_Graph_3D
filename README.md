@@ -4,7 +4,7 @@ A Python package for constructing **3D Scene Graphs (3DSG)** from JSON data or i
 
 ## What is a 3D Scene Graph?
 
-A 3D Scene Graph is a hierarchical, semantically rich representation of a physical environment used in robotics and computer vision. Nodes carry semantic attributes (labels, geometry, material) and edges encode containment and spatial relationships.
+A 3D Scene Graph is a hierarchical representation of a physical environment used in robotics and computer vision. Nodes carry semantic attributes (labels, geometry, material) and edges encode containment and spatial relationships.
 
 ```
 Building
@@ -14,6 +14,8 @@ Building
     │   └── ObjectPart  (e.g. Table Leg)
     └── Frontier  (unexplored region)
 ```
+
+---
 
 ![Example scene graph](output/scene_graph_json.png)
 
@@ -30,9 +32,9 @@ The package has two ways to build a `SceneGraph`, and one way to visualise it.
 2. **Object segmentation** — OWL-v2 detects bounding boxes for room-specific object categories; SAM2 refines each box into a precise pixel mask. Overlapping duplicates are removed with mask-based NMS.
 3. **Part segmentation** — for each detected object, sub-part prompts (e.g. "chair seat", "table leg") are run against the object's mask region.
 
-> **Note:** The image pipeline downloads and loads two large models (OWL-v2 and SAM2) on first use. Expect a slow cold start; a GPU is recommended.
-
 **Visualization** — `visualization.py` generates a Graphviz DOT description of the graph and renders it to PNG. A separate `color_tree_str` function prints an ANSI-coloured tree to the terminal.
+
+> **Note:** The image pipeline uses two large models (OWL-v2 and SAM2). Processing will be slow without a GPU.
 
 ---
 
@@ -45,10 +47,7 @@ cd Scene_Graph_3D
 python3.10 -m venv .venv
 source .venv/bin/activate
 
-# Core package
 pip install -e .
-
-
 ```
 
 ---

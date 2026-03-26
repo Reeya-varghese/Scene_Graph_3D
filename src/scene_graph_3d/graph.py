@@ -108,7 +108,7 @@ class SceneGraph:
         return self._nodes.get(node_id)
 
     def find_by_label(self, label: str, case_sensitive: bool = False) -> list[BaseNode]:
-        """Return all nodes whose label matches *label*.
+        """Return all nodes whose label matches.
 
         Parameters
         ----------
@@ -162,7 +162,7 @@ class SceneGraph:
 
     @classmethod
     def _build_node(cls, data: dict[str, Any]) -> BaseNode:
-        """Recursively construct a node (and its children) from a dict."""
+        """Recursively construct a node from a dict."""
         node = create_node(
             node_type=data["type"],
             id=data["id"],
