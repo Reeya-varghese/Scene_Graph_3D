@@ -1,41 +1,8 @@
-"""SceneGraph — the top-level container for a 3D Scene Graph.
+"""SceneGraph — container for a 3D Scene Graph.
 
-A ``SceneGraph`` is constructed from a nested dictionary (or loaded from a
-JSON file) that describes a building, its rooms, the objects in those rooms,
+"SceneGraph" is constructed from a nested dictionary
+that describes a building, its rooms, the objects in those rooms,
 and optionally sub-parts of objects or frontier regions.
-
-Example dictionary structure::
-
-    {
-        "type": "building",
-        "id": "building_1",
-        "label": "Residential Building",
-        "attributes": {"floor_count": 3, "function": "residential"},
-        "children": [
-            {
-                "type": "room",
-                "id": "room_1",
-                "label": "Kitchen",
-                "attributes": {"size": [4.0, 3.5, 2.8]},
-                "children": [
-                    {
-                        "type": "object",
-                        "id": "obj_1",
-                        "label": "Table",
-                        "attributes": {"color": "brown", "material": "wood"},
-                        "children": [
-                            {
-                                "type": "object_part",
-                                "id": "part_1",
-                                "label": "Table Top",
-                                "attributes": {}
-                            }
-                        ]
-                    }
-                ]
-            }
-        ]
-    }
 """
 
 from __future__ import annotations
@@ -66,13 +33,12 @@ class SceneGraph:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SceneGraph:
-        """Build a ``SceneGraph`` from a nested dictionary.
+        """Build a "SceneGraph" from a nested dictionary.
 
         Parameters
         ----------
         data : dict
             A nested dictionary whose top-level entry describes a building.
-            See module docstring for the expected format.
 
         Returns
         -------
@@ -87,7 +53,7 @@ class SceneGraph:
 
     @classmethod
     def load_from_json(cls, path: str | Path) -> SceneGraph:
-        """Load a ``SceneGraph`` from a JSON file.
+        """Load a "SceneGraph" from a JSON file.
 
         Parameters
         ----------
@@ -112,7 +78,7 @@ class SceneGraph:
 
     @property
     def nodes(self) -> dict[str, BaseNode]:
-        """Return a mapping of ``{node_id: node}`` for every node in the graph."""
+        """Return a mapping of "{node_id: node}" for every node in the graph."""
         return dict(self._nodes)
 
     @property
@@ -135,10 +101,10 @@ class SceneGraph:
         """Return all Frontier nodes."""
         return [n for n in self._nodes.values() if isinstance(n, Frontier)]
 
-    # -- Query helpers -------------------------------------------------------
+    # -- Querying -------------------------------------------------------
 
     def get_node(self, node_id: str) -> BaseNode | None:
-        """Look up a node by its id. Returns ``None`` if not found."""
+        """Look up a node by its id. Returns "None" if not found."""
         return self._nodes.get(node_id)
 
     def find_by_label(self, label: str, case_sensitive: bool = False) -> list[BaseNode]:
@@ -149,7 +115,7 @@ class SceneGraph:
         label : str
             The label to search for.
         case_sensitive : bool
-            If ``False`` (default), comparison is case-insensitive.
+            If "False" (default), comparison is case-insensitive.
         """
         target = label if case_sensitive else label.lower()
         return [
@@ -166,7 +132,7 @@ class SceneGraph:
         Returns
         -------
         dict[str, int]
-            E.g. ``{"Building": 1, "Room": 3, "Object": 12, ...}``.
+            E.g. "{"Building": 1, "Room": 3, "Object": 12, ...}".
         """
         counts: dict[str, int] = {}
         for node in self._nodes.values():
@@ -209,7 +175,7 @@ class SceneGraph:
         return node
 
     def _index(self, node: BaseNode) -> None:
-        """Populate the flat ``_nodes`` lookup from the tree."""
+        """Populate the flat "_nodes" lookup from the tree."""
         if node.id in self._nodes:
             raise ValueError(f"Duplicate node id: {node.id!r}")
         self._nodes[node.id] = node

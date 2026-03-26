@@ -1,15 +1,5 @@
 """Construct a 3D Scene Graph from a single image using segmentation.
 
-This module provides a pipeline that:
-
-1. Classifies the room type visible in the image.
-2. Segments objects belonging to predefined categories using SAM3.
-3. Optionally segments object parts for detected objects.
-4. Assembles the detections into a :class:`~scene_graph_3d.graph.SceneGraph`.
-
-The pipeline is intentionally configurable — callers can supply their own
-category lists, confidence thresholds, and room labels.
-
 Example
 -------
 ::
@@ -25,16 +15,18 @@ from __future__ import annotations
 
 import logging
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
 from PIL import Image
+import matplotlib
 
 from scene_graph_3d.graph import SceneGraph
 from scene_graph_3d.nodes import Building, Frontier, Object, ObjectPart, Room
+from transformers import Sam2Model, Sam2Processor, pipeline
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +34,7 @@ logger = logging.getLogger(__name__)
 # Default category definitions
 # ---------------------------------------------------------------------------
 
-#: Objects to look for, grouped by the rooms they commonly appear in.
+#: Objects to look in the rooms they commonly appear in.
 DEFAULT_OBJECT_CATEGORIES: dict[str, list[str]] = {
     "living room": [
         "couch", "chair", "coffee table", "tv", "bookshelf",
@@ -61,7 +53,7 @@ DEFAULT_OBJECT_CATEGORIES: dict[str, list[str]] = {
     ],
 }
 
-#: Sub-parts to attempt segmenting for specific object classes.
+#: Sub-parts of specific object classes.
 DEFAULT_PART_CATEGORIES: dict[str, list[str]] = {
     "table": ["table top", "table leg"],
     "coffee table": ["table top", "table leg"],
@@ -78,7 +70,7 @@ DEFAULT_PART_CATEGORIES: dict[str, list[str]] = {
     "bookshelf": ["shelf", "book"],
 }
 
-#: Room types the classifier will consider.
+#: Room types
 DEFAULT_ROOM_TYPES: list[str] = [
     "living room", "kitchen", "bedroom", "bathroom",
     "dining room", "hallway", "office",
@@ -100,7 +92,7 @@ class SegmentationResult:
     bbox: tuple[int, int, int, int] | None = None  # (x_min, y_min, x_max, y_max)
 
     def compute_bbox(self) -> tuple[int, int, int, int]:
-        """Compute the bounding box from the mask if not already set."""
+        """Compute the bounding box from the mask."""
         if self.bbox is not None:
             return self.bbox
         rows = np.any(self.mask, axis=1)
@@ -136,7 +128,7 @@ class SAM2Segmenter:
     detection_model_name : str
         HuggingFace zero-shot object detection model (OWL-v2).
     device : str or None
-        Torch device. Defaults to ``"cuda"`` if available, else ``"cpu"``.
+        Torch device. Defaults to "cuda" if available, else "cpu".
     score_threshold : float
         Minimum detection confidence for keeping a box.
     mask_threshold : float
@@ -145,18 +137,18 @@ class SAM2Segmenter:
 
     def __init__(
         self,
-        sam_model_name: str = "facebook/sam2-hiera-tiny",
+        sam_model_name: str = "facebook/sam2.1-hiera-tiny",
         detection_model_name: str = "google/owlv2-base-patch16-ensemble",
         device: str | None = None,
         score_threshold: float = 0.1,
         mask_threshold: float = 0.5,
     ) -> None:
-        from transformers import Sam2Model, Sam2Processor, pipeline
+
 
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         logger.info("Loading SAM2 model %s on %s …", sam_model_name, self.device)
         self.sam_processor = Sam2Processor.from_pretrained(sam_model_name)
-        self.sam_model = Sam2Model.from_pretrained(sam_model_name).to(self.device)
+        self.sam_model = Sam2Model.from_pretrained(sam_model_name, ignore_mismatched_sizes=True).to(self.device)
 
         logger.info("Loading detection model %s …", detection_model_name)
         self.detector = pipeline(
@@ -191,13 +183,13 @@ class SAM2Segmenter:
         if not text_prompts:
             return []
 
-        # Step 1: detect boxes from text prompts using OWL-v2.
+        # detect boxes from text prompts using OWL-v2.
         raw_detections = self.detector(image, candidate_labels=text_prompts)
         raw_detections = [d for d in raw_detections if d["score"] >= self.score_threshold]
         if not raw_detections:
             return []
 
-        # Step 2: for each box, run SAM2 to get a precise mask.
+        # for each box, run SAM2 to get a precise mask.
         detections: list[SegmentationResult] = []
         for det in raw_detections:
             box = det["box"]
@@ -228,7 +220,7 @@ class SAM2Segmenter:
             if obj_masks.shape[0] == 0:
                 continue
 
-            # SAM2 provides IoU scores per mask candidate; use them to pick best.
+            # SAM2 provides IoU scores per mask candidate
             if hasattr(outputs, "iou_scores") and outputs.iou_scores is not None:
                 best_idx = int(outputs.iou_scores[0][0].argmax())
             else:
@@ -248,7 +240,7 @@ class SAM2Segmenter:
 
 
 # ---------------------------------------------------------------------------
-# Pipeline: Image → SceneGraph
+# Pipeline: Image -> SceneGraph
 # ---------------------------------------------------------------------------
 
 
@@ -258,17 +250,23 @@ class ImageSceneGraphBuilder:
     Parameters
     ----------
     segmenter : SAM2Segmenter or None
-        A pre-initialised segmenter. If ``None`` one will be created lazily.
+        A pre-initialised segmenter. If "None" one will be created lazily.
+
     room_types : list[str] or None
-        Room labels to classify. Defaults to :data:`DEFAULT_ROOM_TYPES`.
+        Room labels to classify. Defaults to :data:"DEFAULT_ROOM_TYPES".
+
     object_categories : dict[str, list[str]] or None
-        Per-room object lists. Defaults to :data:`DEFAULT_OBJECT_CATEGORIES`.
+        Per-room object lists. Defaults to :data:"DEFAULT_OBJECT_CATEGORIES".
+
     part_categories : dict[str, list[str]] or None
-        Per-object part lists. Defaults to :data:`DEFAULT_PART_CATEGORIES`.
+        Per-object part lists. Defaults to :data:"DEFAULT_PART_CATEGORIES".
+
     detect_parts : bool
         Whether to attempt part-level segmentation.
+
     min_object_area_fraction : float
         Discard objects covering less than this fraction of the image.
+
     """
 
     def __init__(
@@ -318,22 +316,22 @@ class ImageSceneGraphBuilder:
         image = Image.open(image_path).convert("RGB")
         logger.info("Loaded image %s (%dx%d)", image_path.name, *image.size)
 
-        # Step 1 — Classify room type.
+        # Classify room type.
         room_label = self._classify_room(image)
         logger.info("Detected room type: %s", room_label)
 
-        # Step 2 — Segment objects for this room type.
+        # Segment objects for this room type.
         object_prompts = self._get_object_prompts(room_label)
         object_detections = self.segmenter.segment(image, object_prompts)
         object_detections = self._filter_detections(object_detections)
         logger.info("Detected %d objects", len(object_detections))
 
-        # Step 3 — Optionally segment parts for each detected object.
+        # segment parts for each detected object.
         parts_map: dict[str, list[SegmentationResult]] = {}
         if self.detect_parts:
             parts_map = self._detect_parts_for_objects(image, object_detections)
 
-        # Step 4 — Assemble the SceneGraph.
+        # Assemble the SceneGraph.
         return self._assemble_graph(
             building_label=building_label,
             room_label=room_label,
@@ -353,17 +351,17 @@ class ImageSceneGraphBuilder:
         if not results:
             logger.warning("Could not classify room type — defaulting to 'room'.")
             return "room"
-        # Largest mask area → most likely room type.
+        # Largest mask area -> most likely room type.
         best = max(results, key=lambda r: r.area_pixels)
         return best.label
 
     def _get_object_prompts(self, room_label: str) -> list[str]:
-        """Return object categories relevant to *room_label*."""
-        # Try exact match first, then fall back to all categories.
+        """Return object categories relevant to room_label."""
+        
         prompts = self.object_categories.get(room_label)
         if prompts:
             return prompts
-        # Combine all categories as a fallback.
+       
         seen: set[str] = set()
         all_prompts: list[str] = []
         for cats in self.object_categories.values():
@@ -378,15 +376,13 @@ class ImageSceneGraphBuilder:
     ) -> list[SegmentationResult]:
         """Remove detections that are too small and deduplicate overlaps.
 
-        Applies mask-based Non-Maximum Suppression: for detections with the
-        same label, if two masks overlap by more than 50% (IoU), the lower-
-        scoring one is dropped.
+        Applies mask-based Non-Maximum Suppression
         """
-        # 1. Remove tiny detections.
+        # Remove very small detections.
         filtered = [d for d in detections if d.area_fraction >= self.min_object_area_fraction]
 
-        # 2. Mask-based NMS per label to remove duplicate detections.
-        # Detections are already sorted by area descending from the segmenter.
+        # Mask-based NMS per label to remove duplicate detections.
+   
         kept: list[SegmentationResult] = []
         for det in filtered:
             is_duplicate = False
@@ -409,7 +405,7 @@ class ImageSceneGraphBuilder:
         image: Image.Image,
         object_detections: list[SegmentationResult],
     ) -> dict[str, list[SegmentationResult]]:
-        """For each detected object, try segmenting sub-parts."""
+        """For each detected object, segmenting sub-parts."""
         parts_map: dict[str, list[SegmentationResult]] = {}
 
         for det in object_detections:
@@ -471,7 +467,7 @@ class ImageSceneGraphBuilder:
         parts_map: dict[str, list[SegmentationResult]],
         image_size: tuple[int, int],
     ) -> SceneGraph:
-        """Stitch detections into a SceneGraph."""
+        """Assemble detections into a SceneGraph."""
         # Root
         building = Building(
             id=self._make_id("building"),
@@ -489,10 +485,12 @@ class ImageSceneGraphBuilder:
 
         # Objects (and their parts)
         for det in object_detections:
+            attrs = self._bbox_to_attrs(det, image_size)
+            attrs["segmentation_mask"] = det.mask
             obj_node = Object(
                 id=self._make_id("obj"),
                 label=det.label.title(),
-                attributes=self._bbox_to_attrs(det, image_size),
+                attributes=attrs,
             )
             room.add_child(obj_node)
 
@@ -510,7 +508,7 @@ class ImageSceneGraphBuilder:
 
 
 # ---------------------------------------------------------------------------
-# Overlay visualisation helper (from the exercise spec)
+# Overlay visualisation
 # ---------------------------------------------------------------------------
 
 
@@ -519,7 +517,7 @@ def overlay_masks(
     masks: list[np.ndarray] | np.ndarray | torch.Tensor,
     labels: list[str] | None = None,
 ) -> Image.Image:
-    """Draw coloured semi-transparent masks on top of *image*.
+    """Overlay  masks on top of an image.
 
     Parameters
     ----------
@@ -535,7 +533,7 @@ def overlay_masks(
     PIL.Image.Image
         The composited RGBA image.
     """
-    import matplotlib
+
 
     image = image.convert("RGBA")
 

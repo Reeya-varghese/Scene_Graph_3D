@@ -1,12 +1,8 @@
 """Node classes for the 3D Scene Graph.
 
-Each layer in the scene graph hierarchy is represented by a dedicated node class.
-All nodes inherit from a common ``BaseNode`` that provides shared functionality
-such as unique identification, attribute storage, and parent/child navigation.
-
-Hierarchy (top → bottom):
-    Building → Room → Object → ObjectPart
-    Additionally, ``Frontier`` nodes represent unexplored or boundary regions.
+Hierarchy (top -> bottom):
+    Building -> Room -> Object -> ObjectPart
+    "Frontier" nodes represent unexplored or boundary regions.
 """
 
 from __future__ import annotations
@@ -24,7 +20,7 @@ class BaseNode:
     id : str
         Unique identifier for this node.
     label : str
-        Human-readable label (e.g., "kitchen", "chair").
+        label (e.g., "kitchen", "chair").
     attributes : dict[str, Any]
         Arbitrary semantic attributes (color, material, area, ...).
     """
@@ -41,7 +37,7 @@ class BaseNode:
 
     @property
     def parent(self) -> BaseNode | None:
-        """Return the parent node, or ``None`` for the root."""
+        """Return the parent node, or "None" for the root."""
         return self._parent
 
     @property
@@ -50,7 +46,7 @@ class BaseNode:
         return list(self._children)
 
     def add_child(self, child: BaseNode) -> None:
-        """Attach *child* under this node and set its parent back-reference."""
+        """Attach child under this node and set its parent back-reference."""
         child._parent = self
         self._children.append(child)
 
@@ -85,7 +81,7 @@ class BaseNode:
 
 
 # ---------------------------------------------------------------------------
-# Concrete node types
+#  node types
 # ---------------------------------------------------------------------------
 
 
@@ -93,8 +89,8 @@ class BaseNode:
 class Building(BaseNode):
     """Root node representing an entire building.
 
-    Typical attributes: ``floor_count``, ``function`` (residential / commercial),
-    ``area``, ``shape``.
+    Typical attributes: "floor_count", "function" (residential / commercial),
+    "area", "shape".
     """
 
     @property
@@ -112,7 +108,7 @@ class Building(BaseNode):
 class Room(BaseNode):
     """A room within a building (e.g., kitchen, bedroom, bathroom).
 
-    Typical attributes: ``class_name``, ``size``, ``shape``.
+    Typical attributes: "class_name", "size", "shape".
     """
 
     @property
@@ -135,8 +131,8 @@ class Room(BaseNode):
 class Object(BaseNode):
     """A physical object within a room (e.g., table, chair, bed).
 
-    Typical attributes: ``class_name``, ``color``, ``material``,
-    ``bounding_box``, ``action_affordance``.
+    Typical attributes: "class_name", "color", "material",
+    "bounding_box", "action_affordance".
     """
 
     @property
@@ -154,7 +150,7 @@ class Object(BaseNode):
 class ObjectPart(BaseNode):
     """A sub-component of an object (e.g., table leg, chair seat).
 
-    Typical attributes: ``class_name``, ``material``.
+    Typical attributes: "class_name", "material".
     """
 
     @property
@@ -165,16 +161,11 @@ class ObjectPart(BaseNode):
 
 @dataclass
 class Frontier(BaseNode):
-    """A frontier (boundary / unexplored region) associated with a room.
-
-    Frontiers are useful in robotic exploration to mark areas that have not
-    yet been fully observed or mapped.
+    """A frontier (boundary / unexplored region)
     """
 
     pass
 
-
-# ---------------------------------------------------------------------------
 # Factory helper
 # ---------------------------------------------------------------------------
 
@@ -194,10 +185,10 @@ def create_node(node_type: str, **kwargs: Any) -> BaseNode:
     Parameters
     ----------
     node_type : str
-        One of ``"building"``, ``"room"``, ``"object"``, ``"object_part"``,
-        ``"frontier"``.
+        One of "building", "room", "object", "object_part",
+        "frontier".
     **kwargs
-        Forwarded to the node constructor (``id``, ``label``, ``attributes``).
+        Forwarded to the node constructor ("id", "label", "attributes").
 
     Returns
     -------
@@ -207,7 +198,7 @@ def create_node(node_type: str, **kwargs: Any) -> BaseNode:
     Raises
     ------
     ValueError
-        If *node_type* is not recognised.
+        If node_type is not recognised.
     """
     cls = NODE_TYPE_MAP.get(node_type.lower())
     if cls is None:
